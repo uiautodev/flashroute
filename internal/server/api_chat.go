@@ -356,10 +356,9 @@ func (s *Server) chatPayload(ctx context.Context, prep *preparedChat) ([]byte, e
 		openAIMessages = append([]map[string]any{{"role": "system", "content": contextText}}, openAIMessages...)
 	}
 	payload := map[string]any{
-		"model":       prep.req.Model,
-		"messages":    openAIMessages,
-		"stream":      true,
-		"temperature": 0.7,
+		"model":    prep.req.Model,
+		"messages": openAIMessages,
+		"stream":   true,
 	}
 	if tools {
 		payload["tools"] = chatToolDefinitions

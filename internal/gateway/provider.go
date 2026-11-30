@@ -131,9 +131,8 @@ func (c *ProviderClient) testModelOnce(ctx context.Context, p config.Provider, m
 			"messages": []map[string]string{
 				{"role": "user", "content": "1+1=? Only output the number."},
 			},
-			"temperature": 0,
-			"max_tokens":  128,
-			"stream":      false,
+			"max_tokens": 128,
+			"stream":     false,
 		})
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint(p.BaseURL, path), bytes.NewReader(body))

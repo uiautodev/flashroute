@@ -347,9 +347,8 @@ func (g *Gateway) Test(ctx context.Context, model string) TestResult {
 		"messages": []map[string]string{
 			{"role": "user", "content": "1+1=? Only output the number."},
 		},
-		"temperature": 0,
-		"max_tokens":  128,
-		"stream":      false,
+		"max_tokens": 128,
+		"stream":     false,
 	})
 	result := TestResult{Alias: model}
 	comp, err := g.Complete(ctx, model, payload, false)
