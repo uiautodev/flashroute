@@ -27,6 +27,9 @@ jobs:
         run: |
           npm ci
           npm run build
+      - name: Test frontend
+        working-directory: frontend
+        run: npm test
       - name: Vet
         run: go vet ./...
       - name: Test

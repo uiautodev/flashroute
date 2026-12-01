@@ -9,7 +9,7 @@ lang.subscribe((value) => {
 	if (typeof document !== 'undefined') document.documentElement.lang = value === 'zh' ? 'zh-CN' : 'en';
 	if (typeof window !== 'undefined') {
 		try {
-			window.runtime?.EventsEmit?.('flashroute:language', value);
+			window.wails?.Events?.Emit?.('flashroute:language', value);
 		} catch {
 			// Ignore when the Wails runtime is unavailable.
 		}

@@ -1,7 +1,10 @@
 export function openExternal(url) {
 	if (!url || typeof window === 'undefined') return;
-	if (window.runtime?.BrowserOpenURL) {
-		window.runtime.BrowserOpenURL(url);
+	// Wails v3 exposes its runtime as window.wails; the window.runtime object
+	// only existed in Wails v2. Without the bridge a desktop webview silently
+	// drops window.open, so the link would do nothing.
+	if (window.wails?.Browser?.OpenURL) {
+		window.wails.Browser.OpenURL(url);
 		return;
 	}
 	window.open(url, '_blank', 'noopener,noreferrer');
