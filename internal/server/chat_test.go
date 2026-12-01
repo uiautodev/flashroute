@@ -662,6 +662,37 @@ func TestGatewayLocalNoKeyToggle(t *testing.T) {
 	doAPI(t, h, http.MethodGet, "/v1/models", nil)
 }
 
+func TestChatOmitsTemperature(t *testing.T) {
+	var body string
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		body = string(raw)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"choices":[{"message":{"role":"assistant","content":"ok"},"finish_reason":"stop"}]}`)
+	}))
+	defer upstream.Close()
+	st, err := store.New(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.UpsertProvider(config.Provider{
+		ID: "mock", Name: "Mock", BaseURL: upstream.URL + "/v1", APIType: "completions", Enabled: true,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.SetProviderModels("mock", []config.Model{{ID: "chat"}}); err != nil {
+		t.Fatal(err)
+	}
+	h := New(st, gateway.New(st), Options{Version: "test"}).Handler()
+
+	doAPI(t, h, http.MethodPost, "/api/chat", map[string]any{
+		"model": "mock/chat", "message": "hi", "privacy": true, "stream": false,
+	})
+	if strings.Contains(body, `"temperature"`) {
+		t.Fatalf("chat payload must not set a default temperature: %s", body)
+	}
+}
+
 func TestChatReasoningEffort(t *testing.T) {
 	var bodies []string
 	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
