@@ -23,6 +23,7 @@ run: build
 	./$(BIN)
 
 test: frontend
+	cd frontend && npm test
 	go test ./...
 
 desktop:

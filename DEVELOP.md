@@ -51,6 +51,7 @@ make desktop
 ```
 
 `make desktop` runs `wails build`. Wails embeds the same frontend and Go HTTP handler; desktop sessions are always password-free.
+The server injects the Wails v3 runtime (`/wails/runtime.js`) into `index.html` for webview requests; it is what opens external links in the system browser, because `window.open` does nothing inside a webview. Plain browser requests (including the desktop gateway port) do not load it.
 
 ## Project layout
 
@@ -188,8 +189,9 @@ Provider, route and key configuration lives in `config.yaml`; route statistics l
 
 ```bash
 make test
-# or build the frontend first, then run Go tests
+# or build the frontend first, then run the frontend and Go tests
 make frontend
+cd frontend && npm test
 go test ./...
 ```
 
