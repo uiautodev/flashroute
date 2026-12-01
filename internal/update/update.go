@@ -35,6 +35,12 @@ const (
 	downloadUserAgent  = "flashroute-updater/1.0"
 )
 
+// RestartEnv marks the process that an in-app update relaunched. The new
+// process uses it to wait for the previous instance to release its port.
+const RestartEnv = "FLASHROUTE_RESTART"
+
+const restartMarker = RestartEnv + "=1"
+
 var releaseTagPattern = regexp.MustCompile(`^v?[0-9A-Za-z][0-9A-Za-z._-]*$`)
 
 type Options struct {

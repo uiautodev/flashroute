@@ -17,6 +17,7 @@ import (
 	"github.com/uiautodev/flashroute/internal/gateway"
 	"github.com/uiautodev/flashroute/internal/server"
 	"github.com/uiautodev/flashroute/internal/store"
+	"github.com/uiautodev/flashroute/internal/update"
 )
 
 var (
@@ -87,7 +88,7 @@ func main() {
 
 func listenTCP(addr string) (net.Listener, error) {
 	ln, err := net.Listen("tcp", addr)
-	if err == nil || os.Getenv("FLASHROUTE_RESTART") != "1" {
+	if err == nil || os.Getenv(update.RestartEnv) != "1" {
 		return ln, err
 	}
 	deadline := time.Now().Add(5 * time.Second)

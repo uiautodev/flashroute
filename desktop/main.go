@@ -12,6 +12,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/uiautodev/flashroute/internal/gateway"
 	"github.com/uiautodev/flashroute/internal/server"
@@ -236,9 +237,28 @@ func revealOnActivate(visible, minimised bool) bool {
 }
 
 func listenDesktop(port int) (net.Listener, error) {
+	addr := func(offset int) string {
+		return fmt.Sprintf("127.0.0.1:%d", port+offset)
+	}
+	ln, err := net.Listen("tcp", addr(0))
+	if err == nil {
+		return ln, nil
+	}
+	if os.Getenv(update.RestartEnv) == "1" {
+		// An in-app update starts this process while the previous instance is
+		// still exiting. Wait for it instead of drifting to another port, so
+		// the saved gateway endpoint stays valid after the restart.
+		deadline := time.Now().Add(5 * time.Second)
+		for time.Now().Before(deadline) {
+			time.Sleep(150 * time.Millisecond)
+			if ln, err = net.Listen("tcp", addr(0)); err == nil {
+				return ln, nil
+			}
+		}
+	}
 	var lastErr error
-	for offset := 0; offset < 50; offset++ {
-		ln, err := net.Listen("tcp", fmt.Sprintf("127.0.0.1:%d", port+offset))
+	for offset := 1; offset < 50; offset++ {
+		ln, err := net.Listen("tcp", addr(offset))
 		if err == nil {
 			return ln, nil
 		}
